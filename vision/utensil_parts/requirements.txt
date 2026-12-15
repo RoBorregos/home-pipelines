@@ -1,0 +1,12 @@
+# Pinned dependencies, installed into .venv by setup.sh.
+# torch and ultralytics match the versions home2 uses on the robot.
+# With an NVIDIA GPU, setup.sh installs torch and torchvision from the CUDA index.
+
+torch==2.6.0
+torchvision==0.21.0
+ultralytics==8.4.19
+
+numpy==1.26.4
+opencv-python==4.11.0.86
+# Reads the COCO and PACO masks
+pycocotools==2.0.11

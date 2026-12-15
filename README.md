@@ -7,6 +7,7 @@ Training and data pipelines for the RoBorregos RoboCup@Home team. These tools pr
 | Pipeline | Location | Purpose |
 | -------- | -------- | ------- |
 | Object detector | [`vision/object_detector`](vision/object_detector/readme.md) | Builds a custom YOLO detector from object videos |
+| Utensil parts | [`vision/utensil_parts`](vision/utensil_parts/README.md) | Trains the model that finds the handle and head of a utensil |
 | Command generator | [`hri/command_interpreter/command_generator`](hri/command_interpreter/command_generator) | Generates and paraphrases GPSR and EGPSR command datasets |
 | LLM fine-tuning | [`hri/command_interpreter/training_pipeline`](hri/command_interpreter/training_pipeline) | Fine-tunes the command interpretation models with Unsloth |
 | Object lists | [`hri/command_interpreter/objects`](hri/command_interpreter/objects/README.md) | Generates object reference documents from images |
