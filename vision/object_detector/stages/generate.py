@@ -137,6 +137,21 @@ def _try_place(bg: Image.Image, fg: Image.Image, occupied: np.ndarray, max_overl
     return None
 
 
+# ── Label helper ──────────────────────────────────────────────────────────────
+
+def _mask_outline(mask: np.ndarray, x: int, y: int, bg_width: int, bg_height: int) -> list[float]:
+    """Return the mask outline placed at (x, y) as normalized, flattened xy coordinates."""
+    contours, _ = cv2.findContours(mask.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    if not contours:
+        return []
+    # Keep every piece so the bounding box still covers the whole object
+    points = np.concatenate(contours).reshape(-1, 2)
+    # YOLO needs at least 3 points to read the line as a polygon
+    if len(points) < 3:
+        return []
+    return ((points + (x, y)) / (bg_width, bg_height)).ravel().tolist()
+
+
 # ── Dataset generation ────────────────────────────────────────────────────────
 
 def _load_bg_images(bg_dir: Path) -> list[Path]:
@@ -241,15 +256,7 @@ def run(
                 continue
             x, y = pos
 
-            # Segmentation label (polygon from alpha mask)
-            fg_arr = np.array(fg)
-            mask = fg_arr[:, :, 3] != 0
-            coords = []
-            for row in range(mask.shape[0]):
-                for col in range(mask.shape[1]):
-                    if mask[row, col]:
-                        coords.extend([(col + x) / bg_img.width, (row + y) / bg_img.height])
-
+            coords = _mask_outline(np.array(fg)[:, :, 3] != 0, x, y, bg_img.width, bg_img.height)
             if coords:
                 with label_path.open("a") as f:
                     f.write(f"{class_id[class_name]} {' '.join(map(str, coords))}\n")
